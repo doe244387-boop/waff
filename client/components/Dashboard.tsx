@@ -1058,7 +1058,7 @@ export default function Dashboard() {
                           <span>Protected Traffic</span>
                           <span className="font-medium">99.7%</span>
                         </div>
-                        <Progress value={50.7} className="mt-2" />
+                        <Progress value={20.7} className="mt-2" />
                       </div>
                       <div>
                         <div className="flex items-center justify-between text-sm">
