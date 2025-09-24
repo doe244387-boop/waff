@@ -568,70 +568,367 @@ export default function Dashboard() {
               </div>
 
               {/* Overview KPI Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">
-                      Total Requests
-                    </CardTitle>
-                    <Activity className="h-4 w-4 text-muted-foreground" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold">1,847,293</div>
-                    <p className="text-xs text-muted-foreground">
-                      <ArrowUp className="inline h-3 w-3 text-green-500" />
-                      +12% from last hour
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">
-                      Blocked Attacks
-                    </CardTitle>
-                    <Shield className="h-4 w-4 text-red-500" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold text-red-600">8,947</div>
-                    <p className="text-xs text-muted-foreground">
-                      <ArrowDown className="inline h-3 w-3 text-green-500" />
-                      -3% from last hour
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">
-                      Alerts Generated
-                    </CardTitle>
-                    <AlertTriangle className="h-4 w-4 text-yellow-500" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold text-yellow-600">
-                      1,247
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {/* Total Requests */}
+              <Dialog open={openRequests} onOpenChange={setOpenRequests}>
+                <DialogTrigger asChild>
+                  <Card className="cursor-pointer bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg hover:shadow-xl transition">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Total Requests</CardTitle>
+                      <Activity className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">1,847,293</div>
+                      <p className="text-xs text-muted-foreground">
+                        <ArrowUp className="inline h-3 w-3 text-green-500" />
+                        +12% from last hour
+                      </p>
+                    </CardContent>
+                  </Card>
+                </DialogTrigger>
+                <DialogContent className="max-w-3xl">
+                  <DialogHeader>
+                    <DialogTitle>Total Requests</DialogTitle>
+                    <DialogDescription>All HTTP requests observed. Use search to filter.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        placeholder="Search (IP, method, endpoint, status)"
+                        value={reqSearch}
+                        onChange={(e) => {
+                          setReqSearch(e.target.value);
+                          setReqPage(1);
+                        }}
+                      />
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      <Minus className="inline h-3 w-3 text-gray-500" />
-                      No change
-                    </p>
-                  </CardContent>
-                </Card>
+                    {(() => {
+                      const pageSize = 10;
+                      const filtered = requestsLog.filter((r) => {
+                        const q = reqSearch.toLowerCase();
+                        return (
+                          r.timestamp.toLowerCase().includes(q) ||
+                          r.sourceIp.toLowerCase().includes(q) ||
+                          r.method.toLowerCase().includes(q) ||
+                          r.endpoint.toLowerCase().includes(q) ||
+                          String(r.status).includes(q)
+                        );
+                      });
+                      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                      const page = Math.min(reqPage, totalPages);
+                      const start = (page - 1) * pageSize;
+                      const rows = filtered.slice(start, start + pageSize);
+                      return (
+                        <>
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Timestamp</TableHead>
+                                <TableHead>Source IP</TableHead>
+                                <TableHead>Method</TableHead>
+                                <TableHead>Endpoint</TableHead>
+                                <TableHead className="text-right">Status</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {rows.map((r, i) => (
+                                <TableRow key={i}>
+                                  <TableCell>{r.timestamp}</TableCell>
+                                  <TableCell>{r.sourceIp}</TableCell>
+                                  <TableCell>{r.method}</TableCell>
+                                  <TableCell className="font-mono text-xs">{r.endpoint}</TableCell>
+                                  <TableCell className="text-right">{r.status}</TableCell>
+                                </TableRow>
+                              ))}
+                              {rows.length === 0 && (
+                                <TableRow>
+                                  <TableCell colSpan={5} className="text-center text-muted-foreground">
+                                    No results
+                                  </TableCell>
+                                </TableRow>
+                              )}
+                            </TableBody>
+                          </Table>
+                          <Pagination className="mt-2">
+                            <PaginationContent>
+                              <PaginationItem>
+                                <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setReqPage(Math.max(1, page - 1)); }} />
+                              </PaginationItem>
+                              <div className="px-4 text-sm text-muted-foreground self-center">Page {page} of {totalPages}</div>
+                              <PaginationItem>
+                                <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setReqPage(Math.min(totalPages, page + 1)); }} />
+                              </PaginationItem>
+                            </PaginationContent>
+                          </Pagination>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </DialogContent>
+              </Dialog>
 
-                <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">
-                      Protection Rate
-                    </CardTitle>
-                    <TrendingUp className="h-4 w-4 text-green-500" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-2xl font-bold text-green-600">99.7%</div>
-                    <Progress value={99.7} className="mt-2" />
-                  </CardContent>
-                </Card>
-              </div>
+              {/* Blocked Attacks */}
+              <Dialog open={openBlocked} onOpenChange={setOpenBlocked}>
+                <DialogTrigger asChild>
+                  <Card className="cursor-pointer bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg hover:shadow-xl transition">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Blocked Attacks</CardTitle>
+                      <Shield className="h-4 w-4 text-red-500" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold text-red-600">8,947</div>
+                      <p className="text-xs text-muted-foreground">
+                        <ArrowDown className="inline h-3 w-3 text-green-500" />
+                        -3% from last hour
+                      </p>
+                    </CardContent>
+                  </Card>
+                </DialogTrigger>
+                <DialogContent className="max-w-3xl">
+                  <DialogHeader>
+                    <DialogTitle>Blocked Attacks</DialogTitle>
+                    <DialogDescription>Threats blocked by WAF. Filter by IP, type, endpoint, or rule.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <Input
+                      placeholder="Search (IP, attack type, endpoint, rule)"
+                      value={blkSearch}
+                      onChange={(e) => { setBlkSearch(e.target.value); setBlkPage(1); }}
+                    />
+                    {(() => {
+                      const pageSize = 10;
+                      const q = blkSearch.toLowerCase();
+                      const filtered = blockedThreatsLog.filter((r) =>
+                        r.timestamp.toLowerCase().includes(q) ||
+                        r.sourceIp.toLowerCase().includes(q) ||
+                        r.attackType.toLowerCase().includes(q) ||
+                        r.endpoint.toLowerCase().includes(q) ||
+                        r.rule.toLowerCase().includes(q),
+                      );
+                      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                      const page = Math.min(blkPage, totalPages);
+                      const start = (page - 1) * pageSize;
+                      const rows = filtered.slice(start, start + pageSize);
+                      return (
+                        <>
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Timestamp</TableHead>
+                                <TableHead>Source IP</TableHead>
+                                <TableHead>Attack Type</TableHead>
+                                <TableHead>Endpoint</TableHead>
+                                <TableHead>Rule</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {rows.map((r, i) => (
+                                <TableRow key={i}>
+                                  <TableCell>{r.timestamp}</TableCell>
+                                  <TableCell>{r.sourceIp}</TableCell>
+                                  <TableCell>{r.attackType}</TableCell>
+                                  <TableCell className="font-mono text-xs">{r.endpoint}</TableCell>
+                                  <TableCell>{r.rule}</TableCell>
+                                </TableRow>
+                              ))}
+                              {rows.length === 0 && (
+                                <TableRow>
+                                  <TableCell colSpan={5} className="text-center text-muted-foreground">No results</TableCell>
+                                </TableRow>
+                              )}
+                            </TableBody>
+                          </Table>
+                          <Pagination className="mt-2">
+                            <PaginationContent>
+                              <PaginationItem>
+                                <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setBlkPage(Math.max(1, page - 1)); }} />
+                              </PaginationItem>
+                              <div className="px-4 text-sm text-muted-foreground self-center">Page {page} of {totalPages}</div>
+                              <PaginationItem>
+                                <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setBlkPage(Math.min(totalPages, page + 1)); }} />
+                              </PaginationItem>
+                            </PaginationContent>
+                          </Pagination>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Alerts Generated */}
+              <Dialog open={openAlerts} onOpenChange={setOpenAlerts}>
+                <DialogTrigger asChild>
+                  <Card className="cursor-pointer bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg hover:shadow-xl transition">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Alerts Generated</CardTitle>
+                      <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold text-yellow-600">1,247</div>
+                      <p className="text-xs text-muted-foreground">
+                        <Minus className="inline h-3 w-3 text-gray-500" />
+                        No change
+                      </p>
+                    </CardContent>
+                  </Card>
+                </DialogTrigger>
+                <DialogContent className="max-w-3xl">
+                  <DialogHeader>
+                    <DialogTitle>Alerts Generated</DialogTitle>
+                    <DialogDescription>Security alerts and notifications. Filter by type, severity, or status.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <Input
+                      placeholder="Search (type, severity, description, status)"
+                      value={alrtSearch}
+                      onChange={(e) => { setAlrtSearch(e.target.value); setAlrtPage(1); }}
+                    />
+                    {(() => {
+                      const pageSize = 10;
+                      const q = alrtSearch.toLowerCase();
+                      const filtered = alertsLog.filter((r) =>
+                        r.timestamp.toLowerCase().includes(q) ||
+                        r.alertType.toLowerCase().includes(q) ||
+                        r.severity.toLowerCase().includes(q) ||
+                        r.description.toLowerCase().includes(q) ||
+                        r.resolution.toLowerCase().includes(q),
+                      );
+                      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                      const page = Math.min(alrtPage, totalPages);
+                      const start = (page - 1) * pageSize;
+                      const rows = filtered.slice(start, start + pageSize);
+                      return (
+                        <>
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Timestamp</TableHead>
+                                <TableHead>Alert Type</TableHead>
+                                <TableHead>Severity</TableHead>
+                                <TableHead>Description</TableHead>
+                                <TableHead>Status</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {rows.map((r, i) => (
+                                <TableRow key={i}>
+                                  <TableCell>{r.timestamp}</TableCell>
+                                  <TableCell>{r.alertType}</TableCell>
+                                  <TableCell>{r.severity}</TableCell>
+                                  <TableCell className="text-xs">{r.description}</TableCell>
+                                  <TableCell>{r.resolution}</TableCell>
+                                </TableRow>
+                              ))}
+                              {rows.length === 0 && (
+                                <TableRow>
+                                  <TableCell colSpan={5} className="text-center text-muted-foreground">No results</TableCell>
+                                </TableRow>
+                              )}
+                            </TableBody>
+                          </Table>
+                          <Pagination className="mt-2">
+                            <PaginationContent>
+                              <PaginationItem>
+                                <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setAlrtPage(Math.max(1, page - 1)); }} />
+                              </PaginationItem>
+                              <div className="px-4 text-sm text-muted-foreground self-center">Page {page} of {totalPages}</div>
+                              <PaginationItem>
+                                <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setAlrtPage(Math.min(totalPages, page + 1)); }} />
+                              </PaginationItem>
+                            </PaginationContent>
+                          </Pagination>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Protection Rate */}
+              <Dialog open={openProtection} onOpenChange={setOpenProtection}>
+                <DialogTrigger asChild>
+                  <Card className="cursor-pointer bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg hover:shadow-xl transition">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Protection Rate</CardTitle>
+                      <TrendingUp className="h-4 w-4 text-green-500" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold text-green-600">99.7%</div>
+                      <Progress value={99.7} className="mt-2" />
+                    </CardContent>
+                  </Card>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Protection Rate</DialogTitle>
+                    <DialogDescription>Breakdown of protected vs unprotected traffic and categories.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span>Protected Traffic</span>
+                        <span className="font-medium">99.7%</span>
+                      </div>
+                      <Progress value={99.7} className="mt-2" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span>Unprotected Traffic</span>
+                        <span className="font-medium">0.3%</span>
+                      </div>
+                      <Progress value={0.3} className="mt-2" />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="rounded border p-3">
+                        <div className="text-sm font-medium mb-2">Attack Categories Stopped</div>
+                        <ul className="space-y-1 text-sm">
+                          <li>SQL Injection – 65%</li>
+                          <li>XSS – 20%</li>
+                          <li>Path Traversal – 10%</li>
+                          <li>Other – 5%</li>
+                        </ul>
+                      </div>
+                      <div className="rounded border p-3">
+                        <div className="text-sm font-medium mb-2">False Positives Detected</div>
+                        <ul className="space-y-1 text-sm">
+                          <li>Week to date – 0.04%</li>
+                          <li>Month to date – 0.06%</li>
+                        </ul>
+                      </div>
+                      <div className="sm:col-span-2 rounded border p-3">
+                        <div className="text-sm font-medium mb-2">Per-endpoint Protection</div>
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Endpoint</TableHead>
+                              <TableHead className="text-right">Protection</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {[
+                              { endpoint: "/api/login", pct: 99.9 },
+                              { endpoint: "/api/orders", pct: 99.6 },
+                              { endpoint: "/dashboard", pct: 99.8 },
+                            ].map((r, i) => (
+                              <TableRow key={i}>
+                                <TableCell className="font-mono text-xs">{r.endpoint}</TableCell>
+                                <TableCell className="text-right">
+                                  <div className="inline-flex items-center gap-2">
+                                    <span>{r.pct}%</span>
+                                    <div className="w-24"><Progress value={r.pct} /></div>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Traffic Trend Chart */}
@@ -829,349 +1126,39 @@ export default function Dashboard() {
                     Traffic Overview
                   </CardTitle>
                   <CardDescription>
-                    Explore key traffic and protection metrics. Click any card for detailed insights.
+                    HTTP requests over the last 6 hours
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {/* Total Requests */}
-                    <Dialog open={openRequests} onOpenChange={setOpenRequests}>
-                      <DialogTrigger asChild>
-                        <button className="rounded-lg border border-white/20 dark:border-white/10 bg-[#d1d5db59] dark:bg-slate-900/50 p-4 text-left shadow transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-ring">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">Total Requests</span>
-                            <Activity className="h-4 w-4 text-muted-foreground" />
+                  <div className="space-y-4">
+                    {trafficData.map((data, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between p-3 bg-muted rounded-lg"
+                      >
+                        <span className="font-medium text-sm">{data.time}</span>
+                        <div className="flex items-center space-x-4">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-3 h-3 rounded-full bg-[hsl(var(--waf-success))]"></div>
+                            <span className="text-sm">
+                              Allowed: {data.allowed}
+                            </span>
                           </div>
-                          <div className="mt-2 text-2xl font-bold">1,847,293</div>
-                        </button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-3xl">
-                        <DialogHeader>
-                          <DialogTitle>Total Requests</DialogTitle>
-                          <DialogDescription>All HTTP requests observed. Use search to filter.</DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-2">
-                            <Input
-                              placeholder="Search (IP, method, endpoint, status)"
-                              value={reqSearch}
-                              onChange={(e) => {
-                                setReqSearch(e.target.value);
-                                setReqPage(1);
-                              }}
-                            />
+                          <div className="flex items-center space-x-2">
+                            <div className="w-3 h-3 rounded-full bg-[hsl(var(--waf-danger))]"></div>
+                            <span className="text-sm">
+                              Blocked: {data.blocked}
+                            </span>
                           </div>
-                          {(() => {
-                            const pageSize = 10;
-                            const filtered = requestsLog.filter((r) => {
-                              const q = reqSearch.toLowerCase();
-                              return (
-                                r.timestamp.toLowerCase().includes(q) ||
-                                r.sourceIp.toLowerCase().includes(q) ||
-                                r.method.toLowerCase().includes(q) ||
-                                r.endpoint.toLowerCase().includes(q) ||
-                                String(r.status).includes(q)
-                              );
-                            });
-                            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-                            const page = Math.min(reqPage, totalPages);
-                            const start = (page - 1) * pageSize;
-                            const rows = filtered.slice(start, start + pageSize);
-                            return (
-                              <>
-                                <Table>
-                                  <TableHeader>
-                                    <TableRow>
-                                      <TableHead>Timestamp</TableHead>
-                                      <TableHead>Source IP</TableHead>
-                                      <TableHead>Method</TableHead>
-                                      <TableHead>Endpoint</TableHead>
-                                      <TableHead className="text-right">Status</TableHead>
-                                    </TableRow>
-                                  </TableHeader>
-                                  <TableBody>
-                                    {rows.map((r, i) => (
-                                      <TableRow key={i}>
-                                        <TableCell>{r.timestamp}</TableCell>
-                                        <TableCell>{r.sourceIp}</TableCell>
-                                        <TableCell>{r.method}</TableCell>
-                                        <TableCell className="font-mono text-xs">{r.endpoint}</TableCell>
-                                        <TableCell className="text-right">{r.status}</TableCell>
-                                      </TableRow>
-                                    ))}
-                                    {rows.length === 0 && (
-                                      <TableRow>
-                                        <TableCell colSpan={5} className="text-center text-muted-foreground">
-                                          No results
-                                        </TableCell>
-                                      </TableRow>
-                                    )}
-                                  </TableBody>
-                                </Table>
-                                <Pagination className="mt-2">
-                                  <PaginationContent>
-                                    <PaginationItem>
-                                      <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setReqPage(Math.max(1, page - 1)); }} />
-                                    </PaginationItem>
-                                    <div className="px-4 text-sm text-muted-foreground self-center">Page {page} of {totalPages}</div>
-                                    <PaginationItem>
-                                      <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setReqPage(Math.min(totalPages, page + 1)); }} />
-                                    </PaginationItem>
-                                  </PaginationContent>
-                                </Pagination>
-                              </>
-                            );
-                          })()}
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-
-                    {/* Blocked Attacks */}
-                    <Dialog open={openBlocked} onOpenChange={setOpenBlocked}>
-                      <DialogTrigger asChild>
-                        <button className="rounded-lg border border-white/20 dark:border-white/10 bg-[#d1d5db59] dark:bg-slate-900/50 p-4 text-left shadow transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-ring">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">Blocked Attacks</span>
-                            <Shield className="h-4 w-4 text-red-500" />
-                          </div>
-                          <div className="mt-2 text-2xl font-bold text-red-600">8,947</div>
-                        </button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-3xl">
-                        <DialogHeader>
-                          <DialogTitle>Blocked Attacks</DialogTitle>
-                          <DialogDescription>Threats blocked by WAF. Filter by IP, type, endpoint, or rule.</DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                          <Input
-                            placeholder="Search (IP, attack type, endpoint, rule)"
-                            value={blkSearch}
-                            onChange={(e) => { setBlkSearch(e.target.value); setBlkPage(1); }}
-                          />
-                          {(() => {
-                            const pageSize = 10;
-                            const q = blkSearch.toLowerCase();
-                            const filtered = blockedThreatsLog.filter((r) =>
-                              r.timestamp.toLowerCase().includes(q) ||
-                              r.sourceIp.toLowerCase().includes(q) ||
-                              r.attackType.toLowerCase().includes(q) ||
-                              r.endpoint.toLowerCase().includes(q) ||
-                              r.rule.toLowerCase().includes(q),
-                            );
-                            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-                            const page = Math.min(blkPage, totalPages);
-                            const start = (page - 1) * pageSize;
-                            const rows = filtered.slice(start, start + pageSize);
-                            return (
-                              <>
-                                <Table>
-                                  <TableHeader>
-                                    <TableRow>
-                                      <TableHead>Timestamp</TableHead>
-                                      <TableHead>Source IP</TableHead>
-                                      <TableHead>Attack Type</TableHead>
-                                      <TableHead>Endpoint</TableHead>
-                                      <TableHead>Rule</TableHead>
-                                    </TableRow>
-                                  </TableHeader>
-                                  <TableBody>
-                                    {rows.map((r, i) => (
-                                      <TableRow key={i}>
-                                        <TableCell>{r.timestamp}</TableCell>
-                                        <TableCell>{r.sourceIp}</TableCell>
-                                        <TableCell>{r.attackType}</TableCell>
-                                        <TableCell className="font-mono text-xs">{r.endpoint}</TableCell>
-                                        <TableCell>{r.rule}</TableCell>
-                                      </TableRow>
-                                    ))}
-                                    {rows.length === 0 && (
-                                      <TableRow>
-                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No results</TableCell>
-                                      </TableRow>
-                                    )}
-                                  </TableBody>
-                                </Table>
-                                <Pagination className="mt-2">
-                                  <PaginationContent>
-                                    <PaginationItem>
-                                      <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setBlkPage(Math.max(1, page - 1)); }} />
-                                    </PaginationItem>
-                                    <div className="px-4 text-sm text-muted-foreground self-center">Page {page} of {totalPages}</div>
-                                    <PaginationItem>
-                                      <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setBlkPage(Math.min(totalPages, page + 1)); }} />
-                                    </PaginationItem>
-                                  </PaginationContent>
-                                </Pagination>
-                              </>
-                            );
-                          })()}
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-
-                    {/* Alerts Generated */}
-                    <Dialog open={openAlerts} onOpenChange={setOpenAlerts}>
-                      <DialogTrigger asChild>
-                        <button className="rounded-lg border border-white/20 dark:border-white/10 bg-[#d1d5db59] dark:bg-slate-900/50 p-4 text-left shadow transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-ring">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">Alerts Generated</span>
-                            <AlertTriangle className="h-4 w-4 text-yellow-500" />
-                          </div>
-                          <div className="mt-2 text-2xl font-bold text-yellow-600">1,247</div>
-                        </button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-3xl">
-                        <DialogHeader>
-                          <DialogTitle>Alerts Generated</DialogTitle>
-                          <DialogDescription>Security alerts and notifications. Filter by type, severity, or status.</DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                          <Input
-                            placeholder="Search (type, severity, description, status)"
-                            value={alrtSearch}
-                            onChange={(e) => { setAlrtSearch(e.target.value); setAlrtPage(1); }}
-                          />
-                          {(() => {
-                            const pageSize = 10;
-                            const q = alrtSearch.toLowerCase();
-                            const filtered = alertsLog.filter((r) =>
-                              r.timestamp.toLowerCase().includes(q) ||
-                              r.alertType.toLowerCase().includes(q) ||
-                              r.severity.toLowerCase().includes(q) ||
-                              r.description.toLowerCase().includes(q) ||
-                              r.resolution.toLowerCase().includes(q),
-                            );
-                            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-                            const page = Math.min(alrtPage, totalPages);
-                            const start = (page - 1) * pageSize;
-                            const rows = filtered.slice(start, start + pageSize);
-                            return (
-                              <>
-                                <Table>
-                                  <TableHeader>
-                                    <TableRow>
-                                      <TableHead>Timestamp</TableHead>
-                                      <TableHead>Alert Type</TableHead>
-                                      <TableHead>Severity</TableHead>
-                                      <TableHead>Description</TableHead>
-                                      <TableHead>Status</TableHead>
-                                    </TableRow>
-                                  </TableHeader>
-                                  <TableBody>
-                                    {rows.map((r, i) => (
-                                      <TableRow key={i}>
-                                        <TableCell>{r.timestamp}</TableCell>
-                                        <TableCell>{r.alertType}</TableCell>
-                                        <TableCell>{r.severity}</TableCell>
-                                        <TableCell className="text-xs">{r.description}</TableCell>
-                                        <TableCell>{r.resolution}</TableCell>
-                                      </TableRow>
-                                    ))}
-                                    {rows.length === 0 && (
-                                      <TableRow>
-                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No results</TableCell>
-                                      </TableRow>
-                                    )}
-                                  </TableBody>
-                                </Table>
-                                <Pagination className="mt-2">
-                                  <PaginationContent>
-                                    <PaginationItem>
-                                      <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setAlrtPage(Math.max(1, page - 1)); }} />
-                                    </PaginationItem>
-                                    <div className="px-4 text-sm text-muted-foreground self-center">Page {page} of {totalPages}</div>
-                                    <PaginationItem>
-                                      <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setAlrtPage(Math.min(totalPages, page + 1)); }} />
-                                    </PaginationItem>
-                                  </PaginationContent>
-                                </Pagination>
-                              </>
-                            );
-                          })()}
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-
-                    {/* Protection Rate */}
-                    <Dialog open={openProtection} onOpenChange={setOpenProtection}>
-                      <DialogTrigger asChild>
-                        <button className="rounded-lg border border-white/20 dark:border-white/10 bg-[#d1d5db59] dark:bg-slate-900/50 p-4 text-left shadow transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-ring">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">Protection Rate</span>
-                            <TrendingUp className="h-4 w-4 text-green-500" />
-                          </div>
-                          <div className="mt-2 text-2xl font-bold text-green-600">99.7%</div>
-                        </button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                          <DialogTitle>Protection Rate</DialogTitle>
-                          <DialogDescription>Breakdown of protected vs unprotected traffic and categories.</DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                          <div>
-                            <div className="flex items-center justify-between text-sm">
-                              <span>Protected Traffic</span>
-                              <span className="font-medium">99.7%</span>
-                            </div>
-                            <Progress value={99.7} className="mt-2" />
-                          </div>
-                          <div>
-                            <div className="flex items-center justify-between text-sm">
-                              <span>Unprotected Traffic</span>
-                              <span className="font-medium">0.3%</span>
-                            </div>
-                            <Progress value={0.3} className="mt-2" />
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="rounded border p-3">
-                              <div className="text-sm font-medium mb-2">Attack Categories Stopped</div>
-                              <ul className="space-y-1 text-sm">
-                                <li>SQL Injection – 65%</li>
-                                <li>XSS – 20%</li>
-                                <li>Path Traversal – 10%</li>
-                                <li>Other – 5%</li>
-                              </ul>
-                            </div>
-                            <div className="rounded border p-3">
-                              <div className="text-sm font-medium mb-2">False Positives Detected</div>
-                              <ul className="space-y-1 text-sm">
-                                <li>Week to date – 0.04%</li>
-                                <li>Month to date – 0.06%</li>
-                              </ul>
-                            </div>
-                            <div className="sm:col-span-2 rounded border p-3">
-                              <div className="text-sm font-medium mb-2">Per-endpoint Protection</div>
-                              <Table>
-                                <TableHeader>
-                                  <TableRow>
-                                    <TableHead>Endpoint</TableHead>
-                                    <TableHead className="text-right">Protection</TableHead>
-                                  </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                  {[
-                                    { endpoint: "/api/login", pct: 99.9 },
-                                    { endpoint: "/api/orders", pct: 99.6 },
-                                    { endpoint: "/dashboard", pct: 99.8 },
-                                  ].map((r, i) => (
-                                    <TableRow key={i}>
-                                      <TableCell className="font-mono text-xs">{r.endpoint}</TableCell>
-                                      <TableCell className="text-right">
-                                        <div className="inline-flex items-center gap-2">
-                                          <span>{r.pct}%</span>
-                                          <div className="w-24"><Progress value={r.pct} /></div>
-                                        </div>
-                                      </TableCell>
-                                    </TableRow>
-                                  ))}
-                                </TableBody>
-                              </Table>
-                            </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="w-3 h-3 rounded-full bg-[hsl(var(--waf-warning))]"></div>
+                            <span className="text-sm">
+                              Alerted: {data.alerted}
+                            </span>
                           </div>
                         </div>
-                      </DialogContent>
-                    </Dialog>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
