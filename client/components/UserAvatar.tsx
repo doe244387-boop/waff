@@ -1,9 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
-import {
-  Avatar,
-  AvatarImage,
-  AvatarFallback,
-} from "@/components/ui/avatar";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,18 +24,20 @@ export function UserAvatar() {
         <div className="flex flex-col items-start">
           <span className="text-sm font-medium">{user.name}</span>
           {user.isAdmin ? (
-            <Badge variant="secondary" className="text-xs">Admin</Badge>
+            <Badge variant="secondary" className="text-xs">
+              Admin
+            </Badge>
           ) : (
-            <Badge variant="outline" className="text-xs">User</Badge>
+            <Badge variant="outline" className="text-xs">
+              User
+            </Badge>
           )}
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => signOut()}>
-          Sign out
-        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => signOut()}>Sign out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
