@@ -48,7 +48,7 @@ export default function Login() {
     const isSixDigits = /^\d{6}$/.test(otp);
     if (!isSixDigits) return;
     setLoading(true);
-    signIn();
+    signIn({ name: email, isAdmin: email.toLowerCase().includes("admin") });
     setIsExiting(true);
     setTimeout(() => {
       navigate("/dashboard");
