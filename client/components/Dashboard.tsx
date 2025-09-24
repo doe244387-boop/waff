@@ -471,7 +471,7 @@ export default function Dashboard() {
   const [activeSection, setActiveSection] = useState("overview");
   const [selectedTimeframe, setSelectedTimeframe] = useState("7d");
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
   const [userModalOpen, setUserModalOpen] = useState(false);
 
   const getSeverityColor = (severity: string) => {
@@ -718,6 +718,72 @@ export default function Dashboard() {
                   </CardContent>
                 </Card>
               </div>
+            </div>
+
+            {/* Overview Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Total Requests
+                  </CardTitle>
+                  <Activity className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">1,847,293</div>
+                  <p className="text-xs text-muted-foreground">
+                    <ArrowUp className="inline h-3 w-3 text-green-500" />
+                    +12% from last hour
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Blocked Attacks
+                  </CardTitle>
+                  <Shield className="h-4 w-4 text-red-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-red-600">8,947</div>
+                  <p className="text-xs text-muted-foreground">
+                    <ArrowDown className="inline h-3 w-3 text-green-500" />
+                    -3% from last hour
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Alerts Generated
+                  </CardTitle>
+                  <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-yellow-600">
+                    1,247
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    <Minus className="inline h-3 w-3 text-gray-500" />
+                    No change
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Protection Rate
+                  </CardTitle>
+                  <TrendingUp className="h-4 w-4 text-green-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-green-600">99.7%</div>
+                  <Progress value={99.7} className="mt-2" />
+                </CardContent>
+              </Card>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1087,7 +1153,7 @@ export default function Dashboard() {
                 <SidebarMenuItem>
                   <SidebarMenuButton>
                     <Users />
-                    <span>Admin User</span>
+                    <span>{user ? (user.isAdmin ? "Admin" : "User") : "User"}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
@@ -1135,70 +1201,6 @@ export default function Dashboard() {
           {/* Main Content */}
           <div className="flex-1 p-6">
             {/* Overview Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    Total Requests
-                  </CardTitle>
-                  <Activity className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">1,847,293</div>
-                  <p className="text-xs text-muted-foreground">
-                    <ArrowUp className="inline h-3 w-3 text-green-500" />
-                    +12% from last hour
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    Blocked Attacks
-                  </CardTitle>
-                  <Shield className="h-4 w-4 text-red-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-red-600">8,947</div>
-                  <p className="text-xs text-muted-foreground">
-                    <ArrowDown className="inline h-3 w-3 text-green-500" />
-                    -3% from last hour
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    Alerts Generated
-                  </CardTitle>
-                  <AlertTriangle className="h-4 w-4 text-yellow-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-yellow-600">
-                    1,247
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    <Minus className="inline h-3 w-3 text-gray-500" />
-                    No change
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-[#d1d5db59] dark:bg-slate-900/50 border-white/20 dark:border-white/10 backdrop-blur-md shadow-lg">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    Protection Rate
-                  </CardTitle>
-                  <TrendingUp className="h-4 w-4 text-green-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-green-600">99.7%</div>
-                  <Progress value={99.7} className="mt-2" />
-                </CardContent>
-              </Card>
-            </div>
 
             {/* Dynamic Content Based on Active Section */}
             <AnimatePresence mode="wait">
