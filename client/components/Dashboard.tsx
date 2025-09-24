@@ -676,6 +676,7 @@ export default function Dashboard() {
                             setReqSearch(e.target.value);
                             setReqPage(1);
                           }}
+                          className="w-96"
                         />
                       </div>
                       {(() => {
