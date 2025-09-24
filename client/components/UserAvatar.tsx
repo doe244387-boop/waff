@@ -27,10 +27,10 @@ export function UserAvatar() {
         </Avatar>
         <div className="flex flex-col items-start">
           <span className="text-sm font-medium">{user.name}</span>
-          {user.isAdmin && (
-            <Badge variant="secondary" className="text-xs">
-              Admin
-            </Badge>
+          {user.isAdmin ? (
+            <Badge variant="secondary" className="text-xs">Admin</Badge>
+          ) : (
+            <Badge variant="outline" className="text-xs">User</Badge>
           )}
         </div>
       </DropdownMenuTrigger>
