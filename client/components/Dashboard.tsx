@@ -809,6 +809,7 @@ export default function Dashboard() {
                           setBlkSearch(e.target.value);
                           setBlkPage(1);
                         }}
+                        className="w-96"
                       />
                       {(() => {
                         const pageSize = 10;
@@ -935,6 +936,7 @@ export default function Dashboard() {
                           setAlrtSearch(e.target.value);
                           setAlrtPage(1);
                         }}
+                        className="w-96"
                       />
                       {(() => {
                         const pageSize = 10;
