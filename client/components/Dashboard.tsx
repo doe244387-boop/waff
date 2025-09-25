@@ -1605,7 +1605,7 @@ export default function Dashboard() {
                   })()}
 
                   <Dialog open={attackModalOpen} onOpenChange={setAttackModalOpen}>
-                    <DialogContent className="max-w-4xl">
+                    <DialogContent className="max-w-lg sm:max-w-xl">
                       <DialogHeader>
                         <DialogTitle>{selectedAttack ? selectedAttack.type : ""} Details</DialogTitle>
                         <DialogDescription>
@@ -1614,8 +1614,8 @@ export default function Dashboard() {
                       </DialogHeader>
 
                       {selectedAttack && (
-                        <div className="space-y-6">
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-2 gap-3">
                             <div className="rounded border p-3">
                               <div className="text-xs text-muted-foreground">COUNT</div>
                               <div className="text-lg font-semibold">{selectedAttack.count}</div>
@@ -1638,32 +1638,6 @@ export default function Dashboard() {
                             </div>
                           </div>
 
-                          {(() => {
-                            const key = attackTypeTrendMap[selectedAttack.type] as keyof (typeof attackTrendData)[number];
-                            const series = attackTrendData.map((d) => ({ date: d.date, value: Number(d[key] ?? 0) }));
-                            return (
-                              <Card className="bg-muted/40">
-                                <CardHeader>
-                                  <CardTitle className="text-sm">Trend</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                  <ChartContainer
-                                    config={{ value: { label: selectedAttack.type, color: "hsl(var(--waf-info))" } }}
-                                    className="h-48"
-                                  >
-                                    <LineChart data={series}>
-                                      <CartesianGrid strokeDasharray="3 3" />
-                                      <XAxis dataKey="date" />
-                                      <YAxis />
-                                      <ChartTooltip content={<ChartTooltipContent />} />
-                                      <Line type="monotone" dataKey="value" stroke="var(--color-value)" strokeWidth={2} />
-                                    </LineChart>
-                                  </ChartContainer>
-                                </CardContent>
-                              </Card>
-                            );
-                          })()}
-
                           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                             <Card>
                               <CardHeader>
@@ -1673,7 +1647,7 @@ export default function Dashboard() {
                                 <ul className="space-y-2 text-sm">
                                   {[...attackedUrls]
                                     .sort((a, b) => b.attacks - a.attacks)
-                                    .slice(0, 5)
+                                    .slice(0, 3)
                                     .map((t, i) => (
                                       <li key={i} className="flex items-center justify-between">
                                         <span className="font-mono">{t.url}</span>
@@ -1684,24 +1658,6 @@ export default function Dashboard() {
                               </CardContent>
                             </Card>
 
-                            <Card>
-                              <CardHeader>
-                                <CardTitle className="text-sm">Top Sources</CardTitle>
-                              </CardHeader>
-                              <CardContent>
-                                <ul className="space-y-2 text-sm">
-                                  {[...topAttackSources]
-                                    .sort((a, b) => b.attacks - a.attacks)
-                                    .slice(0, 5)
-                                    .map((s, i) => (
-                                      <li key={i} className="flex items-center justify-between">
-                                        <span>{s.ip} · {s.country}</span>
-                                        <span className="text-muted-foreground">{s.attacks}</span>
-                                      </li>
-                                    ))}
-                                </ul>
-                              </CardContent>
-                            </Card>
                           </div>
 
                           <Card>
@@ -1710,7 +1666,7 @@ export default function Dashboard() {
                             </CardHeader>
                             <CardContent>
                               <div className="grid grid-cols-1 gap-2">
-                                {(samplePayloadsByType[selectedAttack.type] || []).map((p, i) => (
+                                {(samplePayloadsByType[selectedAttack.type] || []).slice(0, 3).map((p, i) => (
                                   <pre key={i} className="rounded bg-black/90 text-white p-2 text-xs overflow-auto">{p}</pre>
                                 ))}
                               </div>
