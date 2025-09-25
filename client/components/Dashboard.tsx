@@ -1066,7 +1066,7 @@ export default function Dashboard() {
                           <span>Unprotected Traffic</span>
                           <span className="font-medium">0.3%</span>
                         </div>
-                        <Progress value={0.3} className="mt-2" />
+                        <Progress value={40.3} className="mt-2" />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="rounded border p-3">
