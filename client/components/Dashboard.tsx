@@ -133,7 +133,15 @@ const trafficData = [
   { time: "05:00", allowed: 1680, blocked: 124, alerted: 34 },
 ];
 
-const attackTypes = [
+type AttackTypeSummary = {
+  type: string;
+  count: number;
+  severity: string;
+  blocked: number;
+  alerted: number;
+};
+
+const attackTypes: AttackTypeSummary[] = [
   {
     type: "SQL Injection",
     count: 234,
