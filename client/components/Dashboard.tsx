@@ -535,6 +535,39 @@ const attackTrendConfig = {
   },
 };
 
+const attackTypeTrendMap: Record<string, keyof (typeof attackTrendData)[number]> = {
+  "SQL Injection": "sqlInjection",
+  "XSS": "xss",
+  "CSRF": "csrf",
+  "Path Traversal": "pathTraversal",
+  "Command Injection": "sqlInjection",
+};
+
+const samplePayloadsByType: Record<string, string[]> = {
+  "SQL Injection": [
+    "' OR '1'='1' --",
+    "UNION SELECT username, password FROM users",
+    "admin'/*",
+  ],
+  XSS: [
+    "<script>alert('xss')</script>",
+    "\" onmouseover=alert(1) x=\"",
+    "<img src=x onerror=alert('XSS') />",
+  ],
+  CSRF: [
+    "<form action='/transfer' method='POST'><input name='amount' value='1000'></form>",
+    "<img src='https://bank.example/transfer?to=attacker&amt=1000'>",
+  ],
+  "Path Traversal": [
+    "../../../../etc/passwd",
+    "..%2F..%2F..%2F..%2Fwindows/win.ini",
+  ],
+  "Command Injection": [
+    "; rm -rf /",
+    "| cat /etc/passwd",
+  ],
+};
+
 // Navigation menu items
 const menuItems = [
   {
