@@ -1509,43 +1509,217 @@ export default function Dashboard() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Attack Type</TableHead>
-                        <TableHead>Count</TableHead>
-                        <TableHead>Severity</TableHead>
-                        <TableHead>Status</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {attackTypes.map((attack, index) => (
-                        <TableRow key={index}>
-                          <TableCell className="font-medium">
-                            {attack.type}
-                          </TableCell>
-                          <TableCell>{attack.count}</TableCell>
-                          <TableCell>
-                            <Badge
-                              className={`${getSeverityColor(attack.severity)} text-white`}
-                            >
-                              {attack.severity}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <div className="text-xs">
-                              <div className="text-red-600">
-                                {attack.blocked} blocked
-                              </div>
-                              <div className="text-yellow-600">
-                                {attack.alerted} alerted
+                  <div className="flex items-center gap-2 mb-3">
+                    <Input
+                      placeholder="Search attack type or severity"
+                      value={attackSearch}
+                      onChange={(e) => {
+                        setAttackSearch(e.target.value);
+                        setAttackPage(1);
+                      }}
+                      className="w-80"
+                    />
+                  </div>
+
+                  {(() => {
+                    const pageSize = 5;
+                    const q = attackSearch.toLowerCase();
+                    const filtered = attackTypes.filter(
+                      (a) =>
+                        a.type.toLowerCase().includes(q) ||
+                        a.severity.toLowerCase().includes(q),
+                    );
+                    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                    const page = Math.min(attackPage, totalPages);
+                    const start = (page - 1) * pageSize;
+                    const rows = filtered.slice(start, start + pageSize);
+
+                    return (
+                      <>
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Attack Type</TableHead>
+                              <TableHead>Count</TableHead>
+                              <TableHead>Severity</TableHead>
+                              <TableHead>Status</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {rows.map((attack, index) => (
+                              <TableRow
+                                key={index}
+                                className="cursor-pointer"
+                                onClick={() => {
+                                  setSelectedAttack(attack);
+                                  setAttackModalOpen(true);
+                                }}
+                              >
+                                <TableCell className="font-medium">{attack.type}</TableCell>
+                                <TableCell>{attack.count}</TableCell>
+                                <TableCell>
+                                  <Badge className={`${getSeverityColor(attack.severity)} text-white`}>
+                                    {attack.severity}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="text-xs">
+                                    <div className="text-red-600">{attack.blocked} blocked</div>
+                                    <div className="text-yellow-600">{attack.alerted} alerted</div>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                            {rows.length === 0 && (
+                              <TableRow>
+                                <TableCell colSpan={4} className="text-center text-muted-foreground">No results</TableCell>
+                              </TableRow>
+                            )}
+                          </TableBody>
+                        </Table>
+                        <Pagination className="mt-2">
+                          <PaginationContent>
+                            <PaginationItem>
+                              <PaginationPrevious
+                                href="#"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setAttackPage(Math.max(1, page - 1));
+                                }}
+                              />
+                            </PaginationItem>
+                            <div className="px-4 text-sm text-muted-foreground self-center">Page {page} of {totalPages}</div>
+                            <PaginationItem>
+                              <PaginationNext
+                                href="#"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setAttackPage(Math.min(totalPages, page + 1));
+                                }}
+                              />
+                            </PaginationItem>
+                          </PaginationContent>
+                        </Pagination>
+                      </>
+                    );
+                  })()}
+
+                  <Dialog open={attackModalOpen} onOpenChange={setAttackModalOpen}>
+                    <DialogContent className="max-w-4xl">
+                      <DialogHeader>
+                        <DialogTitle>{selectedAttack ? selectedAttack.type : ""} Details</DialogTitle>
+                        <DialogDescription>
+                          Metrics and insights for {selectedAttack ? selectedAttack.type : ""}.
+                        </DialogDescription>
+                      </DialogHeader>
+
+                      {selectedAttack && (
+                        <div className="space-y-6">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div className="rounded border p-3">
+                              <div className="text-xs text-muted-foreground">COUNT</div>
+                              <div className="text-lg font-semibold">{selectedAttack.count}</div>
+                            </div>
+                            <div className="rounded border p-3">
+                              <div className="text-xs text-muted-foreground">SEVERITY</div>
+                              <div>
+                                <Badge className={`${getSeverityColor(selectedAttack.severity)} text-white`}>
+                                  {selectedAttack.severity}
+                                </Badge>
                               </div>
                             </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                            <div className="rounded border p-3">
+                              <div className="text-xs text-muted-foreground">BLOCKED</div>
+                              <div className="text-lg font-semibold text-red-600">{selectedAttack.blocked}</div>
+                            </div>
+                            <div className="rounded border p-3">
+                              <div className="text-xs text-muted-foreground">ALERTED</div>
+                              <div className="text-lg font-semibold text-yellow-600">{selectedAttack.alerted}</div>
+                            </div>
+                          </div>
+
+                          {(() => {
+                            const key = attackTypeTrendMap[selectedAttack.type] as keyof (typeof attackTrendData)[number];
+                            const series = attackTrendData.map((d) => ({ date: d.date, value: Number(d[key] ?? 0) }));
+                            return (
+                              <Card className="bg-muted/40">
+                                <CardHeader>
+                                  <CardTitle className="text-sm">Trend</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                  <ChartContainer
+                                    config={{ value: { label: selectedAttack.type, color: "hsl(var(--waf-info))" } }}
+                                    className="h-48"
+                                  >
+                                    <LineChart data={series}>
+                                      <CartesianGrid strokeDasharray="3 3" />
+                                      <XAxis dataKey="date" />
+                                      <YAxis />
+                                      <ChartTooltip content={<ChartTooltipContent />} />
+                                      <Line type="monotone" dataKey="value" stroke="var(--color-value)" strokeWidth={2} />
+                                    </LineChart>
+                                  </ChartContainer>
+                                </CardContent>
+                              </Card>
+                            );
+                          })()}
+
+                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            <Card>
+                              <CardHeader>
+                                <CardTitle className="text-sm">Top Targets</CardTitle>
+                              </CardHeader>
+                              <CardContent>
+                                <ul className="space-y-2 text-sm">
+                                  {[...attackedUrls]
+                                    .sort((a, b) => b.attacks - a.attacks)
+                                    .slice(0, 5)
+                                    .map((t, i) => (
+                                      <li key={i} className="flex items-center justify-between">
+                                        <span className="font-mono">{t.url}</span>
+                                        <span className="text-muted-foreground">{t.attacks} attacks</span>
+                                      </li>
+                                    ))}
+                                </ul>
+                              </CardContent>
+                            </Card>
+
+                            <Card>
+                              <CardHeader>
+                                <CardTitle className="text-sm">Top Sources</CardTitle>
+                              </CardHeader>
+                              <CardContent>
+                                <ul className="space-y-2 text-sm">
+                                  {[...topAttackSources]
+                                    .sort((a, b) => b.attacks - a.attacks)
+                                    .slice(0, 5)
+                                    .map((s, i) => (
+                                      <li key={i} className="flex items-center justify-between">
+                                        <span>{s.ip} · {s.country}</span>
+                                        <span className="text-muted-foreground">{s.attacks}</span>
+                                      </li>
+                                    ))}
+                                </ul>
+                              </CardContent>
+                            </Card>
+                          </div>
+
+                          <Card>
+                            <CardHeader>
+                              <CardTitle className="text-sm">Sample Payloads</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                              <div className="grid grid-cols-1 gap-2">
+                                {(samplePayloadsByType[selectedAttack.type] || []).map((p, i) => (
+                                  <pre key={i} className="rounded bg-black/90 text-white p-2 text-xs overflow-auto">{p}</pre>
+                                ))}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      )}
+                    </DialogContent>
+                  </Dialog>
                 </CardContent>
               </Card>
 
