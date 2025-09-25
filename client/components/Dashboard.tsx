@@ -568,6 +568,9 @@ export default function Dashboard() {
   const { signOut, user } = useAuth();
   const [userModalOpen, setUserModalOpen] = useState(false);
 
+  const protectionRate = 99.7;
+  const protectionColor = protectionRate >= 95 ? "bg-green-500" : protectionRate >= 80 ? "bg-yellow-500" : "bg-red-500";
+
   const [openRequests, setOpenRequests] = useState(false);
   const [openBlocked, setOpenBlocked] = useState(false);
   const [openAlerts, setOpenAlerts] = useState(false);
@@ -1037,10 +1040,8 @@ export default function Dashboard() {
                         <TrendingUp className="h-4 w-4 text-green-500" />
                       </CardHeader>
                       <CardContent>
-                        <div className="text-2xl font-bold text-green-600">
-                          99.7%
-                        </div>
-                        <Progress value={99.7} className="mt-2" />
+                        <div className="text-2xl font-bold text-green-600">{protectionRate}%</div>
+                        <Progress value={protectionRate} indicatorClassName={protectionColor} className="mt-2" />
                       </CardContent>
                     </Card>
                   </DialogTrigger>
@@ -1056,9 +1057,9 @@ export default function Dashboard() {
                       <div>
                         <div className="flex items-center justify-between text-sm">
                           <span>Protected Traffic</span>
-                          <span className="font-medium">99.7%</span>
+                          <span className="font-medium">{protectionRate}%</span>
                         </div>
-                        <Progress value={20.7} className="mt-2" />
+                        <Progress value={protectionRate} indicatorClassName={protectionColor} className="mt-2" />
                       </div>
                       <div>
                         <div className="flex items-center justify-between text-sm">
