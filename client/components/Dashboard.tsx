@@ -1116,7 +1116,7 @@ export default function Dashboard() {
                                     <div className="inline-flex items-center gap-2">
                                       <span>{r.pct}%</span>
                                       <div className="w-24">
-                                        <Progress value={r.pct} />
+                                        <Progress value={50} />
                                       </div>
                                     </div>
                                   </TableCell>
