@@ -164,18 +164,18 @@ export default function Login() {
             ) : (
               <form onSubmit={onVerify} className="space-y-4">
                 <div>
-                  <Label htmlFor="otp">Enter 6-digit code</Label>
+                  <Label htmlFor="otp" className="block text-center">Enter 6-digit code</Label>
                   <div className="mt-2 flex justify-center">
                     <InputOTP maxLength={6} value={otp} onChange={setOtp}>
                       <InputOTPGroup>
-                        <InputOTPSlot index={0} className="h-12 w-12 text-lg" />
-                        <InputOTPSlot index={1} className="h-12 w-12 text-lg" />
-                        <InputOTPSlot index={2} className="h-12 w-12 text-lg" />
+                        <InputOTPSlot index={0} className="h-14 w-14 text-xl" />
+                        <InputOTPSlot index={1} className="h-14 w-14 text-xl" />
+                        <InputOTPSlot index={2} className="h-14 w-14 text-xl" />
                       </InputOTPGroup>
                       <InputOTPGroup>
-                        <InputOTPSlot index={3} className="h-12 w-12 text-lg" />
-                        <InputOTPSlot index={4} className="h-12 w-12 text-lg" />
-                        <InputOTPSlot index={5} className="h-12 w-12 text-lg" />
+                        <InputOTPSlot index={3} className="h-14 w-14 text-xl" />
+                        <InputOTPSlot index={4} className="h-14 w-14 text-xl" />
+                        <InputOTPSlot index={5} className="h-14 w-14 text-xl" />
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
