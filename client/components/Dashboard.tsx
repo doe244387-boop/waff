@@ -624,6 +624,11 @@ export default function Dashboard() {
   const [alrtPage, setAlrtPage] = useState(1);
   const [alrtSearch, setAlrtSearch] = useState("");
 
+  const [attackSearch, setAttackSearch] = useState("");
+  const [attackPage, setAttackPage] = useState(1);
+  const [attackModalOpen, setAttackModalOpen] = useState(false);
+  const [selectedAttack, setSelectedAttack] = useState<AttackTypeSummary | null>(null);
+
   const getSeverityColor = (severity: string) => {
     switch (severity.toLowerCase()) {
       case "critical":
