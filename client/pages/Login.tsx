@@ -94,12 +94,12 @@ export default function Login() {
                 <div className="space-y-2">
                   <Label htmlFor="userId">User ID</Label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <UserCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input
                       id="userId"
                       type="text"
                       placeholder="User ID"
-                      className="pl-9 h-12 text-base"
+                      className="pl-10 h-12 text-base"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
