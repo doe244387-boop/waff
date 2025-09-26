@@ -328,8 +328,8 @@ const SidebarInset = React.forwardRef<
     <main
       ref={ref}
       className={cn(
-        "relative flex min-h-svh flex-1 flex-col bg-background",
-        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
+        "relative flex min-h-svh flex-1 flex-col bg-transparent",
+        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-white/30 md:peer-data-[variant=inset]:dark:border-white/10 md:peer-data-[variant=inset]:bg-white/70 md:peer-data-[variant=inset]:dark:bg-slate-900/60 md:peer-data-[variant=inset]:backdrop-blur-md md:peer-data-[variant=inset]:shadow-[0_8px_24px_rgba(0,0,0,0.12)] md:peer-data-[variant=inset]:dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]",
         className,
       )}
       {...props}
