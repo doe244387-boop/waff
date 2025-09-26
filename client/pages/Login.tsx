@@ -112,8 +112,7 @@ export default function Login() {
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
                     <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 
-             text-slate-800 dark:text-slate-300 
-             antialiased [text-rendering:geometricPrecision]" />
+             text-slate-800 dark:text-slate-300 antialiased [text-rendering:geometricPrecision] [font-smooth:auto]" />
                     <Input
                       id="password"
                       type="password"
