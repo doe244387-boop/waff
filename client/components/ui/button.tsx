@@ -9,14 +9,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:shadow-md",
+        default: "bg-primary text-primary-foreground backdrop-blur-sm ring-1 ring-primary/40 shadow-sm hover:bg-primary/90 hover:ring-primary/60 hover:shadow-[0_0_12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_0_12px_rgba(0,0,0,0.5)]",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:shadow-md",
+          "bg-destructive text-destructive-foreground backdrop-blur-sm ring-1 ring-destructive/40 shadow-sm hover:bg-destructive/90 hover:ring-destructive/60 hover:shadow-[0_0_12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_0_12px_rgba(0,0,0,0.5)]",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground shadow-none hover:shadow-sm",
+          "border border-white/30 dark:border-white/10 bg-white/50 dark:bg-slate-900/40 backdrop-blur-sm hover:bg-white/70 dark:hover:bg-slate-900/60 shadow-none hover:shadow-sm",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 hover:shadow-md",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "bg-secondary text-secondary-foreground backdrop-blur-sm ring-1 ring-secondary/30 shadow-sm hover:bg-secondary/80 hover:ring-secondary/50 hover:shadow-[0_0_12px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_0_12px_rgba(0,0,0,0.5)]",
+        ghost: "hover:bg-white/40 dark:hover:bg-slate-900/40 hover:text-accent-foreground backdrop-blur-sm",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
