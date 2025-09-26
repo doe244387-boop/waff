@@ -204,7 +204,7 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="w-[--sidebar-width] bg-[#d1d5db59] dark:bg-gradient-to-b dark:from-slate-950/90 dark:via-slate-900/90 dark:to-indigo-950/90 p-0 text-sidebar-foreground [&>button]:hidden"
+            className="w-[--sidebar-width] bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border-r border-white/30 dark:border-white/10 p-0 text-sidebar-foreground shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)] [&>button]:hidden"
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -254,7 +254,7 @@ const Sidebar = React.forwardRef<
         >
           <div
             data-sidebar="sidebar"
-            className="flex h-full w-full flex-col bg-[#d1d5db59] dark:bg-gradient-to-b dark:from-slate-950/90 dark:via-slate-900/90 dark:to-indigo-950/90 group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow"
+            className="flex h-full w-full flex-col bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border-r border-white/30 dark:border-white/10 group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:group-data-[variant=floating]:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
           >
             {children}
           </div>
