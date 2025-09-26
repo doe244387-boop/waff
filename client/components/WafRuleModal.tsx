@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Download, Eye } from "lucide-react";
+import { Download } from "lucide-react";
 
 export type TopIp = { ip: string; count: number };
 export type TopCountry = { country: string; count: number };
@@ -50,7 +50,6 @@ export function WafRuleModal({
   data: WafRuleDetails;
   onSave?: (updated: WafRuleDetails) => void;
 }) {
-  const [viewLogs, setViewLogs] = useState<boolean>(data.VIEW_LOGS);
   const [enabled, setEnabled] = useState<boolean>(data.TOGGLE_RULE);
   const [sensitivity, setSensitivity] = useState<WafRuleDetails["ADJUST_SENSITIVITY"]>(
     data.ADJUST_SENSITIVITY,
@@ -59,11 +58,10 @@ export function WafRuleModal({
   const jsonObject = useMemo<WafRuleDetails>(
     () => ({
       ...data,
-      VIEW_LOGS: viewLogs,
       TOGGLE_RULE: enabled,
       ADJUST_SENSITIVITY: sensitivity,
     }),
-    [data, viewLogs, enabled, sensitivity],
+    [data, enabled, sensitivity],
   );
 
   function download(filename: string, content: string, type: string) {
@@ -162,54 +160,6 @@ export function WafRuleModal({
             </div>
           </section>
 
-          <Separator />
-
-          {/* Status & Metrics */}
-          <section>
-            <h4 className="text-sm font-semibold mb-2">Status & Metrics</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <Card>
-                <CardContent className="p-3">
-                  <div className="text-xs text-muted-foreground">TOTAL TRIGGERS</div>
-                  <div className="text-xl font-semibold">{jsonObject.TOTAL_TRIGGERS}</div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-3">
-                  <div className="text-xs text-muted-foreground">LAST TRIGGER</div>
-                  <div className="text-xs font-mono">{jsonObject.LAST_TRIGGER}</div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-3 space-y-1">
-                  <div className="text-xs text-muted-foreground">TOP IPS</div>
-                  <ul className="text-xs space-y-1">
-                    {jsonObject.TOP_IPS.slice(0, 5).map((t) => (
-                      <li key={t.ip} className="flex justify-between">
-                        <span className="font-mono">{t.ip}</span>
-                        <span className="text-muted-foreground">{t.count}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-3 space-y-1">
-                  <div className="text-xs text-muted-foreground">TOP COUNTRIES</div>
-                  <ul className="text-xs space-y-1">
-                    {jsonObject.TOP_COUNTRIES.slice(0, 5).map((t) => (
-                      <li key={t.country} className="flex justify-between">
-                        <span>{t.country}</span>
-                        <span className="text-muted-foreground">{t.count}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            </div>
-          </section>
-
-          <Separator />
 
           {/* Rule Details */}
           <section>
@@ -224,31 +174,12 @@ export function WafRuleModal({
 
           <Separator />
 
-          {/* Remediation */}
-          <section>
-            <h4 className="text-sm font-semibold mb-2">Recommended Remediation</h4>
-            <ol className="list-decimal pl-5 text-sm space-y-1">
-              <li>Rate-limit or temporarily block top offending IPs; escalate persistent sources.</li>
-              <li>Audit false positives; add narrow allowlists for known safe paths/params; keep sensitivity balanced.</li>
-              <li>Harden affected endpoints with prepared statements and strict server-side validation.</li>
-            </ol>
-          </section>
-
-          <Separator />
-
           {/* Controls */}
           <section>
             <h4 className="text-sm font-semibold mb-2">Controls</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <Card>
                 <CardContent className="p-3 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-medium">View Logs</div>
-                      <div className="text-xs text-muted-foreground">Open related logs in the Logs section</div>
-                    </div>
-                    <Switch checked={viewLogs} onCheckedChange={setViewLogs} aria-label="View Logs" />
-                  </div>
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="font-medium">Enable Rule</div>
@@ -293,10 +224,6 @@ export function WafRuleModal({
             onClick={() => {
               onSave?.(jsonObject);
               onOpenChange(false);
-              if (viewLogs) {
-                const el = document.querySelector('[data-section="logs"]');
-                if (el) (el as HTMLElement).scrollIntoView({ behavior: "smooth" });
-              }
             }}
           >
             Save Changes
