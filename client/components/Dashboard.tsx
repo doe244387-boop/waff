@@ -653,7 +653,7 @@ export default function Dashboard() {
       TOP_COUNTRIES: countryList,
       DESCRIPTION: `Detects and mitigates ${rule.name.toLowerCase()} patterns across request components to prevent exploitation.`,
       ACTION_TAKEN: "Block",
-      VIEW_LOGS: true,
+      VIEW_LOGS: false,
       TOGGLE_RULE: true,
       ADJUST_SENSITIVITY: "Medium",
     };
@@ -1720,7 +1720,6 @@ export default function Dashboard() {
                   onSave={(updated) => {
                     const merged = { ...updated, STATUS: updated.TOGGLE_RULE ? "Enabled" : "Disabled" } as WafRuleDetails;
                     setWafModalData(merged);
-                    if (merged.VIEW_LOGS) setActiveSection("logs");
                   }}
                 />
               )}
