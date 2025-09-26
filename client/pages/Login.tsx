@@ -111,7 +111,7 @@ export default function Login() {
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
-                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-700 dark:text-slate-300 group-focus-within:text-indigo-500"" />
+                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-700 dark:text-slate-300 group-focus-within:text-indigo-500" />
                     <Input
                       id="password"
                       type="password"
