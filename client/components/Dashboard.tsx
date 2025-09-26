@@ -122,6 +122,7 @@ import {
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { UserAvatar } from "./UserAvatar";
+import WafRuleModal, { WafRuleDetails } from "@/components/WafRuleModal";
 
 // Mock data for demonstration
 const trafficData = [
@@ -628,6 +629,38 @@ export default function Dashboard() {
   const [attackPage, setAttackPage] = useState(1);
   const [attackModalOpen, setAttackModalOpen] = useState(false);
   const [selectedAttack, setSelectedAttack] = useState<AttackTypeSummary | null>(null);
+  const [wafModalOpen, setWafModalOpen] = useState(false);
+  const [wafModalData, setWafModalData] = useState<WafRuleDetails | null>(null);
+
+  const openWafModal = (rule: { id: string; name: string; triggered: number; category: string }) => {
+    const ipList = topAttackSources.slice(0, 5).map((s) => ({ ip: s.ip, count: s.attacks }));
+    const countryMap = topAttackSources.reduce((acc, s) => {
+      acc[s.country] = (acc[s.country] || 0) + s.attacks;
+      return acc;
+    }, {} as Record<string, number>);
+    const countryList = Object.entries(countryMap)
+      .map(([country, count]) => ({ country, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    const details: WafRuleDetails = {
+      RULE_NAME: rule.name,
+      CATEGORY: rule.category,
+      STATUS: "Enabled",
+      TOTAL_TRIGGERS: rule.triggered,
+      LAST_TRIGGER: new Date().toISOString(),
+      TOP_IPS: ipList,
+      TOP_COUNTRIES: countryList,
+      DESCRIPTION: `Detects and mitigates ${rule.name.toLowerCase()} patterns across request components to prevent exploitation.`,
+      ACTION_TAKEN: "Block",
+      VIEW_LOGS: true,
+      TOGGLE_RULE: true,
+      ADJUST_SENSITIVITY: "Medium",
+    };
+
+    setWafModalData(details);
+    setWafModalOpen(true);
+  };
 
   const getSeverityColor = (severity: string) => {
     switch (severity.toLowerCase()) {
@@ -1679,6 +1712,19 @@ export default function Dashboard() {
                 </CardContent>
               </Card>
 
+              {wafModalData && (
+                <WafRuleModal
+                  open={wafModalOpen}
+                  onOpenChange={setWafModalOpen}
+                  data={wafModalData}
+                  onSave={(updated) => {
+                    const merged = { ...updated, STATUS: updated.TOGGLE_RULE ? "Enabled" : "Disabled" } as WafRuleDetails;
+                    setWafModalData(merged);
+                    if (merged.VIEW_LOGS) setActiveSection("logs");
+                  }}
+                />
+              )}
+
               <Card className="bg-[#d1d5db59] dark:bg-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-black dark:text-white">
@@ -1691,7 +1737,10 @@ export default function Dashboard() {
                     {wafRules.map((rule, index) => (
                       <div
                         key={index}
-                        className="flex items-center justify-between p-3 rounded-lg border border-border/50 bg-muted/50 hover:bg-muted/70 transition-colors"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => openWafModal(rule)}
+                        className="flex items-center justify-between p-3 rounded-lg border border-border/50 bg-muted/50 hover:bg-muted/70 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring"
                       >
                         <div>
                           <div className="font-medium text-sm">{rule.name}</div>
