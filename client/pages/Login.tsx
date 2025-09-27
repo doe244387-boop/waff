@@ -96,7 +96,7 @@ export default function Login() {
                   <Label htmlFor="userId">User ID</Label>
                   <div className="relative">
                      <UserCircle 
-  className="absolute left-3 top-1/2 -translate-y-1/2 h-7 w-7 text-gray-600 dark:text-blue-400 fill-current"
+  className="absolute left-3 top-1/2 -translate-y-1/2 h-7 w-7 text-black-600 dark:text-blue-400 fill-current"
 />
 
                     <Input
