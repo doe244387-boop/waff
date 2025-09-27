@@ -95,7 +95,7 @@ export default function Login() {
                 <div className="space-y-2">
                   <Label htmlFor="userId">User ID</Label>
                   <div className="relative">
-                    <UserCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-7 w-7 text-black-100 dark:text-blue-400" />
+                    <UserCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-7 w-7 text-black-900 dark:text-blue-400" />
                     <Input
                       id="userId"
                       type="text"
@@ -111,7 +111,7 @@ export default function Login() {
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
-                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-7 w-7 text-black-100 dark:text-blue-400" />
+                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-7 w-7 text-black-900 dark:text-blue-400" />
                     <Input
                       id="password"
                       type="password"
