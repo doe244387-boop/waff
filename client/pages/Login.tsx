@@ -95,7 +95,7 @@ export default function Login() {
                 <div className="space-y-2">
                   <Label htmlFor="userId">User ID</Label>
                   <div className="relative">
-                    <UserCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <UserCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-6 w-6 text-blue-600 dark:text-blue-400" />
                     <Input
                       id="userId"
                       type="text"
