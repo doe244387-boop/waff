@@ -204,7 +204,7 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="w-[--sidebar-width] bg-[#d1d5db59] dark:bg-gradient-to-b dark:from-slate-950/90 dark:via-slate-900/90 dark:to-indigo-950/90 p-0 text-sidebar-foreground [&>button]:hidden"
+            className="w-[--sidebar-width] bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border-r border-white/30 dark:border-white/10 p-0 text-sidebar-foreground shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)] [&>button]:hidden"
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -254,7 +254,7 @@ const Sidebar = React.forwardRef<
         >
           <div
             data-sidebar="sidebar"
-            className="flex h-full w-full flex-col bg-[#d1d5db59] dark:bg-gradient-to-b dark:from-slate-950/90 dark:via-slate-900/90 dark:to-indigo-950/90 group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow"
+            className="flex h-full w-full flex-col bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border-r border-white/30 dark:border-white/10 group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:group-data-[variant=floating]:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
           >
             {children}
           </div>
@@ -328,8 +328,8 @@ const SidebarInset = React.forwardRef<
     <main
       ref={ref}
       className={cn(
-        "relative flex min-h-svh flex-1 flex-col bg-background",
-        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
+        "relative flex min-h-svh flex-1 flex-col bg-transparent",
+        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-white/30 md:peer-data-[variant=inset]:dark:border-white/10 md:peer-data-[variant=inset]:bg-white/70 md:peer-data-[variant=inset]:dark:bg-slate-900/60 md:peer-data-[variant=inset]:backdrop-blur-md md:peer-data-[variant=inset]:shadow-[0_8px_24px_rgba(0,0,0,0.12)] md:peer-data-[variant=inset]:dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]",
         className,
       )}
       {...props}

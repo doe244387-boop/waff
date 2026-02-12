@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import { LockKeyhole, User, ArrowRight, Check, Landmark } from "lucide-react";
+import { UserCircle, KeyRound, ArrowRight, Check, Landmark } from "lucide-react";
+
 import {
   InputOTP,
   InputOTPGroup,
@@ -48,7 +49,7 @@ export default function Login() {
     const isSixDigits = /^\d{6}$/.test(otp);
     if (!isSixDigits) return;
     setLoading(true);
-    signIn();
+    signIn({ name: email, isAdmin: email.toLowerCase().includes("admin") });
     setIsExiting(true);
     setTimeout(() => {
       navigate("/dashboard");
@@ -94,12 +95,12 @@ export default function Login() {
                 <div className="space-y-2">
                   <Label htmlFor="userId">User ID</Label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <UserCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-7 w-7 text-black-900 dark:text-blue-400" />
                     <Input
                       id="userId"
                       type="text"
                       placeholder="User ID"
-                      className="pl-9 h-12 text-base"
+                      className="pl-10 h-12 text-base"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -110,16 +111,17 @@ export default function Login() {
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
-                    <LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-7 w-7 text-black-900 dark:text-blue-400" />
                     <Input
                       id="password"
                       type="password"
                       placeholder="••••••••"
-                      className="pl-9 h-12 text-base"
+                      className="pl-10 h-12 text-base"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
                     />
+
                   </div>
                 </div>
 
@@ -164,18 +166,18 @@ export default function Login() {
             ) : (
               <form onSubmit={onVerify} className="space-y-4">
                 <div>
-                  <Label htmlFor="otp">Enter 6-digit code</Label>
+                  <Label htmlFor="otp" className="block text-center">Enter 6-digit code</Label>
                   <div className="mt-2 flex justify-center">
                     <InputOTP maxLength={6} value={otp} onChange={setOtp}>
                       <InputOTPGroup>
-                        <InputOTPSlot index={0} className="h-12 w-12 text-lg" />
-                        <InputOTPSlot index={1} className="h-12 w-12 text-lg" />
-                        <InputOTPSlot index={2} className="h-12 w-12 text-lg" />
+                        <InputOTPSlot index={0} className="h-14 w-14 text-xl" />
+                        <InputOTPSlot index={1} className="h-14 w-14 text-xl" />
+                        <InputOTPSlot index={2} className="h-14 w-14 text-xl" />
                       </InputOTPGroup>
                       <InputOTPGroup>
-                        <InputOTPSlot index={3} className="h-12 w-12 text-lg" />
-                        <InputOTPSlot index={4} className="h-12 w-12 text-lg" />
-                        <InputOTPSlot index={5} className="h-12 w-12 text-lg" />
+                        <InputOTPSlot index={3} className="h-14 w-14 text-xl" />
+                        <InputOTPSlot index={4} className="h-14 w-14 text-xl" />
+                        <InputOTPSlot index={5} className="h-14 w-14 text-xl" />
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
